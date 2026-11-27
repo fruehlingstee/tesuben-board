@@ -1,6 +1,6 @@
 # 要件定義：テス勉ヘルプ板
 
-- 名前：（クラス記号 出席番号 氏名）
+- 名前：IH12B 11 柴山凜
 
 ## 1. 目的と高校生向けの工夫
 
@@ -122,4 +122,4 @@
 - SAS トークンは使わない。写真はアプリが接続文字列で読み出して表示する。
 
 サイトのURL：（公開後に App Service の「既定のドメイン」を記入）
-GitHubリポジトリのURL：https://github.com/fruehlingstee/tesuben-board
+GitHubリポジトリのURL：https://tesuben11-gxh3bsgvg8hde6cy.eastasia-01.azurewebsites.net
