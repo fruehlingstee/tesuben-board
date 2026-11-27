@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}テス勉ヘルプ板{% endblock %}</title>
+  <meta name="description" content="定期テスト前に、高校生どうしでわからない問題を聞き合える掲示板。">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="{{ url_for('index') }}" aria-label="テス勉ヘルプ板 トップへ">
+        <span class="logo-name">テス勉ヘルプ板</span>
+        <span class="logo-sub">定期テスト前の教え合いノート</span>
+      </a>
+      <nav class="header-nav" aria-label="メインメニュー">
+        <div class="countdown" data-countdown hidden>
+          <button type="button" class="countdown-chip" data-countdown-toggle aria-expanded="false" aria-controls="countdown-form">テスト日を設定</button>
+          <form id="countdown-form" class="countdown-form" data-countdown-form hidden>
+            <label for="test-date">定期テストの初日</label>
+            <input id="test-date" type="date" name="test-date">
+            <button type="submit" class="btn btn-small">保存</button>
+            <button type="button" class="btn-text" data-countdown-clear>消す</button>
+            <p class="hint">この端末のブラウザにだけ保存されます。</p>
+          </form>
+        </div>
+        <a href="{{ url_for('rules') }}" class="nav-link">使い方とルール</a>
+        <a href="{{ url_for('new_post') }}" class="btn btn-primary">質問する</a>
+      </nav>
+    </div>
+  </header>
+
+  {% if store_mode == 'memory' %}
+  <div class="demo-banner" role="status">
+    <div class="wrap">
+      {% if store_error %}
+        保存先（Azure Storage）に接続できなかったため、お試しモードで動いています。接続文字列を確認してください。
+      {% else %}
+        お試しモードで動いています。投稿はサーバーを再起動すると消えます。
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <main id="main" class="wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flashes" role="status">
+        {% for category, message in messages %}
+          <p class="flash flash-{{ category }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>テス勉ヘルプ板 — 投稿は{{ visible_days }}日たつと一覧から消えます。困ったことがあったら、学校の先生や家の人にも相談してください。</p>
+    </div>
+  </footer>
+</body>
+</html>

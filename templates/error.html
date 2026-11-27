@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}エラー｜テス勉ヘルプ板{% endblock %}
+{% block content %}
+<div class="page-narrow">
+  <section class="sheet error-sheet">
+    <h1 class="page-title">{% if code == 404 %}ページが見つかりません{% else %}うまくいきませんでした{% endif %}</h1>
+    <p>{{ message }}</p>
+    <p><a href="{{ url_for('index') }}" class="btn btn-primary">質問一覧へ戻る</a></p>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+# main に push すると、テストしてから Azure App Service に自動で公開する
+# 必要な設定（リポジトリの Settings → Secrets and variables → Actions）
+#   Secrets   : AZURE_WEBAPP_PUBLISH_PROFILE … 発行プロファイルの中身（ファイルはリポジトリに入れない）
+#   Variables : AZURE_WEBAPP_NAME            … App Service の名前
+name: Deploy to Azure App Service
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 依存パッケージを入れてテストする
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s tests -v
+
+      - name: 公開用の zip を作る
+        run: zip -r release.zip . -x ".git/*" ".github/*" "tests/*" "*__pycache__*"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-app
+          path: release.zip
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.webapp-url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-app
+
+      - name: App Service に公開する
+        id: deploy
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: release.zip

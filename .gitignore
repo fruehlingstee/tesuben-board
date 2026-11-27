@@ -1,0 +1,20 @@
+# 秘密情報（絶対にコミットしない）
+.env
+.env.*
+*.PublishSettings
+*.publishsettings
+local.settings.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Azurite（ローカルのエミュレーター）
+__azurite_db_*
+__blobstorage__/
+__queuestorage__/
+azurite/
+
+.DS_Store

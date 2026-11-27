@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}質問する｜テス勉ヘルプ板{% endblock %}
+{% block content %}
+<div class="page-narrow">
+  <p class="crumb"><a href="{{ url_for('index') }}">質問一覧へ戻る</a></p>
+  <h1 class="page-title">質問する</h1>
+  <p class="page-lead">どこまでわかって、どこからわからないのかを書くと、答えてもらいやすくなります。</p>
+
+  {% if errors %}
+  <div class="form-errors" role="alert" tabindex="-1" data-focus-on-load>
+    <p>入力を確認してください。</p>
+    <ul>{% for msg in errors.values() %}<li>{{ msg }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('new_post') }}" enctype="multipart/form-data" class="sheet form-sheet" data-post-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field-row">
+      <div class="field">
+        <label for="grade">学年</label>
+        <select id="grade" name="grade" required{% if errors.get('学年') %} aria-invalid="true"{% endif %}>
+          <option value="">選んでください</option>
+          {% for g in GRADES %}<option value="{{ g }}"{% if form.grade == g %} selected{% endif %}>{{ g }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="subject">教科</label>
+        <select id="subject" name="subject" required{% if errors.get('教科') %} aria-invalid="true"{% endif %}>
+          <option value="">選んでください</option>
+          {% for name in SUBJECTS %}<option value="{{ name }}"{% if form.subject == name %} selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="nickname">ニックネーム <span class="optional">（なくてもOK）</span></label>
+      <input id="nickname" name="nickname" maxlength="20" value="{{ form.nickname }}" autocomplete="off"
+             aria-describedby="nickname-hint"{% if errors.get('ニックネーム') %} aria-invalid="true"{% endif %}>
+      <p class="hint" id="nickname-hint">本名や学校名は書かないでね。空欄だと「ななしの高校生」になります。</p>
+    </div>
+
+    <div class="field">
+      <label for="title">タイトル</label>
+      <input id="title" name="title" maxlength="60" required value="{{ form.title }}"
+             placeholder="例：三角関数の合成で α の決め方がわからない"{% if errors.get('タイトル') %} aria-invalid="true"{% endif %}>
+    </div>
+
+    <div class="field">
+      <label for="body">質問の内容</label>
+      <textarea id="body" name="body" rows="8" maxlength="2000" required aria-describedby="body-hint"
+                {% if errors.get('質問の内容') %}aria-invalid="true"{% endif %}>{{ form.body }}</textarea>
+      <p class="hint" id="body-hint">電話番号・メールアドレス・LINE ID・SNSの@IDは、自動で「＊＊＊」に置きかえます。</p>
+    </div>
+
+    <div class="field">
+      <label for="image">問題やノートの写真 <span class="optional">（なくてもOK・5MBまで）</span></label>
+      <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp"
+             aria-describedby="image-hint" data-image-input{% if errors.get('画像') %} aria-invalid="true"{% endif %}>
+      <p class="hint" id="image-hint">写真の位置情報（撮影場所）は消してから保存します。顔・名札・プリントの名前欄が写っていないか確認してください。</p>
+      <img class="image-preview" alt="選んだ写真のプレビュー" data-image-preview hidden>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary btn-large">質問を投稿する</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }}｜テス勉ヘルプ板{% endblock %}
+{% block content %}
+{% set slug = SUBJECTS.get(post.subject, 'sonota') %}
+<div class="page-narrow">
+  <p class="crumb"><a href="{{ url_for('index', subject=post.subject) }}">{{ post.subject }}の質問一覧へ戻る</a></p>
+
+  <article class="sheet question subject-{{ slug }}">
+    <div class="post-meta">
+      <span class="chip chip-{{ slug }}">{{ post.subject }}</span>
+      <span>{{ post.grade }}</span>
+      <span>{{ post.nickname }}</span>
+      <time datetime="{{ post.created_at }}">{{ post.created_at | ago }}</time>
+    </div>
+    <h1 class="question-title">{{ post.title }}</h1>
+    {% if post.solved %}<p class="stamp stamp-large" title="解決済み">済</p>{% endif %}
+    <div class="question-body">{{ post.body }}</div>
+    {% if post.image %}
+    <figure class="question-image">
+      <a href="{{ url_for('media', name=post.image) }}" target="_blank" rel="noopener">
+        <img src="{{ url_for('media', name=post.image) }}" alt="質問に添付された写真" loading="lazy">
+      </a>
+    </figure>
+    {% endif %}
+
+    <div class="question-actions">
+      <form method="post" action="{{ url_for('helped', post_id=post.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-helped"{% if already_helped %} disabled{% endif %}>
+          {% if already_helped %}わかった！を押しました{% else %}わかった！{% endif %}
+          <span class="helped-count">{{ post.helped }}</span>
+        </button>
+      </form>
+      {% if is_mine and not post.solved %}
+      <form method="post" action="{{ url_for('solved', post_id=post.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-secondary">解決済みにする</button>
+      </form>
+      {% endif %}
+    </div>
+    <p class="hint">「わかった！」は、この質問と回答で自分もわかったときに押してください。</p>
+  </article>
+
+  <section id="answers" class="answers" aria-labelledby="answers-title">
+    <h2 id="answers-title" class="section-title">回答 {{ answers | length }}件</h2>
+    {% if answers %}
+    <ol class="answer-list">
+      {% for a in answers %}
+      <li class="answer">
+        <div class="answer-meta">
+          <span class="answer-no">回答{{ loop.index }}</span>
+          <span>{{ a.nickname }}</span>
+          <time datetime="{{ a.created_at }}">{{ a.created_at | ago }}</time>
+        </div>
+        <div class="answer-body">{{ a.body }}</div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="empty-inline">まだ回答はありません。わかるところだけでも書いてみよう。</p>
+    {% endif %}
+  </section>
+
+  <section class="sheet answer-form" aria-labelledby="answer-form-title">
+    <h2 id="answer-form-title" class="section-title">回答する</h2>
+    {% if errors %}
+    <div class="form-errors" role="alert" tabindex="-1" data-focus-on-load>
+      <ul>{% for msg in errors.values() %}<li>{{ msg }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    <form method="post" action="{{ url_for('add_answer', post_id=post.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="answer-nickname">ニックネーム <span class="optional">（なくてもOK）</span></label>
+        <input id="answer-nickname" name="nickname" maxlength="20" value="{{ form.nickname }}" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="answer-body">回答</label>
+        <textarea id="answer-body" name="body" rows="5" maxlength="1000" required
+                  placeholder="答えだけでなく、考え方も書くと伝わりやすいです"
+                  {% if errors.get('回答') %}aria-invalid="true"{% endif %}>{{ form.body }}</textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">回答を投稿する</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

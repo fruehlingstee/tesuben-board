@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-text">
+    <h1 id="hero-title">わからない問題は、<br>テスト前に聞いておこう。</h1>
+    <p class="lead">学校がちがっても、同じ範囲で悩んでいる高校生はいます。教科を選んで質問すると、わかる人が答えてくれます。</p>
+    <a href="{{ url_for('new_post', subject=subject or None) }}" class="btn btn-primary btn-large">質問する</a>
+  </div>
+  <figure class="hero-figure">
+    <img src="{{ hero_image_url or url_for('static', filename='hero.png') }}"
+         alt="方眼ノートの上に、付箋と鉛筆が置いてあるイラスト" width="1200" height="800">
+  </figure>
+</section>
+
+<div class="board">
+  <div class="board-main">
+    <nav class="tabs" aria-label="教科で絞り込む">
+      <a href="{{ url_for('index', grade=grade or None) }}" class="tab tab-all"{% if not subject %} aria-current="page"{% endif %}>すべて</a>
+      {% for name, slug in SUBJECTS.items() %}
+      <a href="{{ url_for('index', subject=name, grade=grade or None) }}" class="tab tab-{{ slug }}"{% if subject == name %} aria-current="page"{% endif %}>{{ name }}</a>
+      {% endfor %}
+    </nav>
+
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 class="sheet-title">{{ subject or 'すべての教科' }}の質問</h2>
+        <nav class="grades" aria-label="学年で絞り込む">
+          <a href="{{ url_for('index', subject=subject or None) }}"{% if not grade %} aria-current="page"{% endif %}>全学年</a>
+          {% for g in GRADES %}
+          <a href="{{ url_for('index', subject=subject or None, grade=g) }}"{% if grade == g %} aria-current="page"{% endif %}>{{ g }}</a>
+          {% endfor %}
+        </nav>
+      </div>
+
+      {% if posts %}
+      <ul class="post-list">
+        {% for p in posts %}
+        <li class="post-row subject-{{ SUBJECTS.get(p.subject, 'sonota') }}">
+          <a class="post-link" href="{{ url_for('post_detail', post_id=p.id) }}">
+            <span class="post-title">{{ p.title }}</span>
+            <span class="post-snippet">{{ p.body | truncate(70, True, '…') }}</span>
+          </a>
+          <div class="post-meta">
+            <span class="chip chip-{{ SUBJECTS.get(p.subject, 'sonota') }}">{{ p.subject }}</span>
+            <span>{{ p.grade }}</span>
+            <span>{{ p.nickname }}</span>
+            <time datetime="{{ p.created_at }}">{{ p.created_at | ago }}</time>
+            {% if p.image %}<span class="has-image">写真あり</span>{% endif %}
+          </div>
+          <div class="post-counts">
+            <span class="count">回答 <strong>{{ p.answers }}</strong></span>
+            <span class="count">わかった！ <strong>{{ p.helped }}</strong></span>
+            {% if p.solved %}<span class="stamp" title="解決済み">済</span>{% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty">
+        <p>{{ subject or 'この条件' }}の質問はまだありません。最初の質問をしてみよう。</p>
+        <a href="{{ url_for('new_post', subject=subject or None) }}" class="btn btn-primary">{{ subject }}{% if subject %}の{% endif %}質問をする</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <aside class="board-side" aria-labelledby="side-rules">
+    <h2 id="side-rules" class="side-title">安心して使うために</h2>
+    <ul class="side-list">
+      <li>電話番号・メールアドレス・LINE ID・SNSの@IDは、投稿するときに自動で「＊＊＊」に置きかえます。</li>
+      <li>写真の位置情報は消してから保存します。顔や名札が写っていないかは自分でも確認してね。</li>
+      <li>評価は「わかった！」だけ。低評価はありません。</li>
+      <li>質問は{{ visible_days }}日たつと一覧から消えます。</li>
+    </ul>
+    <a href="{{ url_for('rules') }}" class="side-more">ルールをくわしく見る</a>
+  </aside>
+</div>
+{% endblock %}
